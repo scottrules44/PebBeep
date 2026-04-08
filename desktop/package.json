@@ -1,0 +1,41 @@
+{
+  "name": "pebbeep-desktop",
+  "version": "0.1.0",
+  "description": "PebBeep — Beeper messages on your Pebble smartwatch",
+  "author": "PebBeep",
+  "private": true,
+  "main": "dist/main/index.js",
+  "scripts": {
+    "copy-static": "cp src/renderer/index.html dist/renderer/index.html && cp src/renderer/styles.css dist/renderer/styles.css",
+    "build": "tsc && npm run copy-static",
+    "start": "electron dist/main/index.js",
+    "dev": "tsc && npm run copy-static && electron dist/main/index.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:win": "npm run build && electron-builder --win",
+    "release:mac": "npm run build && electron-builder --mac --publish always",
+    "release:win": "npm run build && electron-builder --win --publish always",
+    "test": "node --test dist/**/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "electron": "30.5.1",
+    "electron-builder": "^24.13.0",
+    "typescript": "^5.4.0"
+  },
+  "dependencies": {
+    "@pebbeep/shared": "*",
+    "@types/ws": "^8.18.1",
+    "auto-launch": "^5.0.6",
+    "electron-store": "^8.2.0",
+    "firebase": "^12.11.0",
+    "keytar": "^7.9.0",
+    "pg": "^8.11.0",
+    "qrcode": "^1.5.3",
+    "tweetnacl": "^1.0.3",
+    "tweetnacl-util": "^0.15.1",
+    "ws": "^8.20.0"
+  },
+  "//": "Build config lives in electron-builder.yml"
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PebBeep — Download</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a1a; color: #e0e0e0; min-height: 100vh; }
+    .container { max-width: 640px; margin: 0 auto; padding: 60px 20px 80px; }
+    h1 { font-size: 36px; font-weight: 800; text-align: center; margin-bottom: 8px; background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .tagline { text-align: center; color: #8892b0; font-size: 16px; margin-bottom: 40px; }
+    .download-card { background: #16213e; border: 1px solid #1a2744; border-radius: 16px; padding: 32px; margin-bottom: 20px; text-align: center; }
+    .download-card h2 { font-size: 22px; color: #ccd6f6; margin-bottom: 8px; }
+    .download-card .desc { font-size: 14px; color: #8892b0; margin-bottom: 20px; }
+    .download-btn { display: inline-block; padding: 14px 32px; border-radius: 10px; font-size: 16px; font-weight: 600; text-decoration: none; transition: all 0.15s; margin: 6px; }
+    .btn-mac { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .btn-mac:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(99,102,241,0.4); }
+    .btn-win { background: #16213e; color: #ccd6f6; border: 1px solid #2d3748; }
+    .btn-win:hover { background: #1a2744; }
+    .platform-icon { font-size: 32px; margin-bottom: 12px; display: block; }
+    .note { background: #1c1917; border: 1px solid #2d2520; border-radius: 8px; padding: 14px 18px; margin-top: 12px; font-size: 13px; color: #fbbf24; line-height: 1.5; text-align: left; }
+    .note strong { color: #fcd34d; }
+    .requirements { margin-top: 40px; }
+    .requirements h3 { font-size: 18px; color: #ccd6f6; margin-bottom: 16px; text-align: center; }
+    .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .req-item { background: #16213e; border-radius: 10px; padding: 16px; border: 1px solid #1a2744; }
+    .req-item h4 { font-size: 14px; color: #a5b4fc; margin-bottom: 6px; }
+    .req-item p { font-size: 12px; color: #8892b0; line-height: 1.5; }
+    .version { text-align: center; margin-top: 30px; font-size: 12px; color: #4a5568; }
+    @media (max-width: 500px) { .req-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>PebBeep</h1>
+    <p class="tagline">Beeper messages on your Pebble smartwatch</p>
+
+    <!-- Mac Download -->
+    <div class="download-card">
+      <span class="platform-icon">🍎</span>
+      <h2>macOS</h2>
+      <p class="desc">Apple Silicon & Intel • macOS 11+</p>
+      <a href="https://github.com/scottrules44/PebBeep/releases/latest/download/PebBeep.dmg" class="download-btn btn-mac">
+        Download for Mac
+      </a>
+      <p style="font-size:12px; color:#6b7280; margin-top:12px;">Signed & notarized. Drag to Applications to install.</p>
+    </div>
+
+    <!-- Windows Download -->
+    <div class="download-card">
+      <span class="platform-icon">🪟</span>
+      <h2>Windows</h2>
+      <p class="desc">Windows 10/11 • 64-bit</p>
+      <a href="https://github.com/scottrules44/PebBeep/releases/latest/download/PebBeep-Setup.exe" class="download-btn btn-win">
+        Download for Windows
+      </a>
+      <div class="note">
+        <strong>⚠️ Windows SmartScreen Warning:</strong> The Windows version is not code-signed yet. When you run the installer, Windows may show a "Windows protected your PC" warning. Click <strong>"More info"</strong> → <strong>"Run anyway"</strong> to install. The app is safe and open source.
+      </div>
+    </div>
+
+    <!-- Requirements -->
+    <div class="requirements">
+      <h3>Requirements</h3>
+      <div class="req-grid">
+        <div class="req-item">
+          <h4>Beeper Desktop</h4>
+          <p>v4.1.169 or later with Desktop API enabled</p>
+        </div>
+        <div class="req-item">
+          <h4>Pebble Watch</h4>
+          <p>Any model — OG, Time, Time Round, Pebble 2</p>
+        </div>
+        <div class="req-item">
+          <h4>PebBeep Account</h4>
+          <p>Free — sign up in the app or on your Pebble</p>
+        </div>
+        <div class="req-item">
+          <h4>Internet</h4>
+          <p>Desktop and phone need internet for relay</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="version">PebBeep v0.1.0 • <a href="https://github.com/scottrules44/PebBeep" style="color:#6366f1;">GitHub</a> • <a href="/privacy.html" style="color:#6366f1;">Privacy</a></p>
+  </div>
+</body>
+</html>

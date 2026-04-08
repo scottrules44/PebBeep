@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PebBeep</title>
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #111118; color: #d1d5db; font-size: 13px; overflow-y: auto; }
+.app { padding: 0 16px 20px; min-height: 100vh; }
+.drag-bar { height: 28px; -webkit-app-region: drag; }
+.header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 14px; -webkit-app-region: drag; }
+.header-left { display: flex; align-items: center; gap: 10px; }
+.logo { width: 28px; height: 28px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.header h1 { font-size: 16px; font-weight: 700; color: #f3f4f6; }
+.badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; background: #1e1e2e; color: #6b7280; -webkit-app-region: no-drag; }
+.badge-ok { background: #052e16; color: #4ade80; }
+.badge-warn { background: #1c1917; color: #fbbf24; }
+.badge-err { background: #1c0a0a; color: #f87171; }
+.badge-sync { background: #0c1929; color: #60a5fa; }
+.tabs { display: flex; gap: 2px; margin-bottom: 14px; background: #1a1a24; border-radius: 8px; padding: 3px; -webkit-app-region: no-drag; }
+.tab { flex: 1; padding: 6px 0; background: transparent; border: none; color: #6b7280; font-size: 12px; font-weight: 500; cursor: pointer; border-radius: 6px; transition: all 0.12s; }
+.tab:hover { color: #d1d5db; }
+.tab.active { background: #2a2a3a; color: #f3f4f6; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.card { background: #16161e; border: 1px solid #22222e; border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+.card-danger { border-color: #2d1515; }
+.card-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #22222e; }
+.card-header h2 { font-size: 13px; font-weight: 600; color: #e5e7eb; }
+.card-desc { font-size: 11px; color: #6b7280; margin-top: 1px; }
+.step { width: 26px; height: 26px; min-width: 26px; display: flex; align-items: center; justify-content: center; background: #2a2a3a; border-radius: 7px; font-size: 11px; font-weight: 700; color: #a5b4fc; }
+.check { margin-left: auto; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #2a2a3a; }
+.check.done { background: #4ade80; border-color: #4ade80; }
+.card-body { padding: 12px 14px; }
+.card-body.center { text-align: center; }
+input[type="text"], input[type="password"], input[type="email"], input[type="url"] { width: 100%; padding: 8px 10px; background: #0f0f15; border: 1px solid #2a2a3a; border-radius: 6px; color: #e5e7eb; font-size: 12px; font-family: inherit; outline: none; transition: border-color 0.12s; }
+input:focus { border-color: #6366f1; }
+input::placeholder { color: #4b5563; }
+.input-row { display: flex; flex-direction: column; gap: 6px; }
+.btn { border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.12s; font-family: inherit; }
+.btn-sm { padding: 6px 14px; }
+.btn:not(.btn-outline):not(.btn-accent):not(.btn-danger) { background: #6366f1; color: #fff; }
+.btn:not(.btn-outline):not(.btn-accent):not(.btn-danger):hover { background: #4f46e5; }
+.btn-outline { background: transparent; color: #9ca3af; border: 1px solid #2a2a3a; }
+.btn-outline:hover { border-color: #4b5563; color: #e5e7eb; }
+.btn-accent { background: #1e1b4b; color: #a5b4fc; border: 1px solid #312e81; }
+.btn-accent:hover { background: #312e81; }
+.btn-danger { background: #1c0a0a; color: #f87171; border: 1px solid #2d1515; }
+.btn-danger:hover { background: #2d1515; }
+.btn-row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.radio-group { display: flex; flex-direction: column; gap: 6px; }
+.radio-opt { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; background: #0f0f15; border: 1px solid #22222e; border-radius: 6px; cursor: pointer; transition: border-color 0.12s; }
+.radio-opt:has(input:checked) { border-color: #6366f1; }
+.radio-opt input[type="radio"] { margin-top: 3px; accent-color: #6366f1; }
+.radio-opt strong { font-size: 12px; color: #e5e7eb; display: block; }
+.radio-opt .hint { font-size: 11px; display: block; margin-top: 2px; }
+.hint { font-size: 11px; color: #4b5563; margin-top: 4px; }
+.field-label { display: block; font-size: 11px; font-weight: 600; color: #9ca3af; margin-bottom: 4px; }
+.status-msg { font-size: 11px; margin-top: 6px; min-height: 14px; }
+.status-msg.success { color: #4ade80; }
+.status-msg.error { color: #f87171; }
+.mono-block { display: block; padding: 8px 10px; background: #0f0f15; border-radius: 6px; font-size: 10px; word-break: break-all; font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace; color: #6b7280; border: 1px solid #22222e; }
+.qr-box { display: flex; justify-content: center; align-items: center; min-height: 180px; background: #0f0f15; border-radius: 8px; margin-bottom: 10px; border: 1px solid #22222e; }
+.qr-box img { border-radius: 4px; }
+.inline-status { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 6px; font-size: 12px; }
+.inline-status.success { background: #052e16; color: #4ade80; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Draggable titlebar -->
+    <div class="drag-bar"></div>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <span class="logo">PB</span>
+        <h1>PebBeep</h1>
+      </div>
+      <span id="status-badge" class="badge">Setup</span>
+    </header>
+
+    <!-- Tab bar -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="setup">Setup</button>
+      <button class="tab" data-tab="pairing">Pairing</button>
+      <button class="tab" data-tab="account">Account</button>
+    </nav>
+
+    <!-- Setup Tab (combined connection + relay) -->
+    <section id="tab-setup" class="tab-content active">
+      <!-- Step 1: Account -->
+      <div class="card">
+        <div class="card-header">
+          <span class="step">1</span>
+          <div>
+            <h2>Account</h2>
+            <p class="card-desc">Sign in or start as guest</p>
+          </div>
+          <span id="auth-check" class="check"></span>
+        </div>
+        <div id="auth-signed-out" class="card-body">
+          <div class="input-row">
+            <input type="email" id="auth-email" placeholder="Email">
+            <input type="password" id="auth-password" placeholder="Password">
+          </div>
+          <div class="btn-row">
+            <button id="auth-signin" class="btn btn-sm">Sign In</button>
+            <button id="auth-signup" class="btn btn-sm btn-outline">Sign Up</button>
+          </div>
+          <a href="#" id="auth-forgot" style="display:block; text-align:center; margin-top:8px; color:#a5b4fc; font-size:11px; text-decoration:none;">Forgot Password?</a>
+          <p id="auth-status" class="status-msg"></p>
+        </div>
+        <div id="auth-signed-in" class="card-body" style="display:none">
+          <div class="inline-status success">
+            <span id="auth-uid-display">Signed in</span>
+            <button id="auth-signout" class="btn btn-sm btn-outline">Sign Out</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: Beeper -->
+      <div class="card">
+        <div class="card-header">
+          <span class="step">2</span>
+          <div>
+            <h2>Beeper Connection</h2>
+            <p class="card-desc">Connect to your Beeper Desktop API</p>
+          </div>
+          <span id="beeper-check" class="check"></span>
+        </div>
+        <!-- Not connected state -->
+        <div id="beeper-setup" class="card-body">
+          <input type="password" id="beeper-token" placeholder="Paste your Beeper API token">
+          <p class="hint">Beeper > Settings > Developers > Desktop API > Approved Connections > click +<br>Enable "Grant permission to send messages and modify your account"</p>
+          <div class="btn-row">
+            <button id="test-beeper" class="btn btn-sm btn-outline">Test Connection</button>
+            <button id="save-beeper" class="btn btn-sm">Connect</button>
+          </div>
+          <p id="beeper-status" class="status-msg"></p>
+        </div>
+        <!-- Connected state -->
+        <div id="beeper-connected" class="card-body" style="display:none">
+          <div class="inline-status success">
+            <span id="beeper-platform">Connected to Beeper Desktop</span>
+            <button id="beeper-disconnect" class="btn btn-sm btn-outline">Disconnect</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Relay -->
+      <div class="card">
+        <div class="card-header">
+          <span class="step">3</span>
+          <div>
+            <h2>Message Relay</h2>
+            <p class="card-desc">Where encrypted messages are stored</p>
+          </div>
+          <span id="relay-check" class="check"></span>
+        </div>
+        <div class="card-body">
+          <div class="radio-group">
+            <label class="radio-opt">
+              <input type="radio" name="relay-mode" value="firebase" checked>
+              <div>
+                <strong>PebBeep Cloud</strong>
+                <span class="hint">Free tier. E2E encrypted. We can't read your messages.</span>
+              </div>
+            </label>
+            <label class="radio-opt">
+              <input type="radio" name="relay-mode" value="postgres">
+              <div>
+                <strong>Your Own Database</strong>
+                <span class="hint">PostgreSQL. Data never leaves your server.</span>
+              </div>
+            </label>
+          </div>
+          <div id="postgres-config" style="display:none; margin-top:10px;">
+            <input type="password" id="postgres-url" placeholder="postgres://user:pass@host:5432/db">
+          </div>
+          <button id="save-relay" class="btn btn-sm" style="margin-top:10px">Save</button>
+          <p id="relay-status" class="status-msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pairing Tab -->
+    <section id="tab-pairing" class="tab-content">
+      <!-- Paired state -->
+      <div id="pairing-done" class="card" style="display:none">
+        <div class="card-header">
+          <span class="step" style="background:#052e16; color:#4ade80;">&#10003;</span>
+          <div>
+            <h2>Pebble Paired</h2>
+            <p class="card-desc">Your watch is connected and ready</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="inline-status success">
+            <span>Encryption keys exchanged</span>
+          </div>
+          <button id="unpair-btn" class="btn btn-sm btn-danger" style="margin-top:12px">Unpair Watch</button>
+          <p class="hint" style="margin-top:6px">Unpair clears all relay messages and resets encryption keys</p>
+        </div>
+      </div>
+
+      <!-- Not paired state -->
+      <div id="pairing-setup">
+        <div class="card">
+          <div class="card-header">
+            <span class="step">1</span>
+            <div>
+              <h2>Scan QR Code</h2>
+              <p class="card-desc">Open Pebble app settings → scan this code</p>
+            </div>
+          </div>
+          <div class="card-body center">
+            <div id="qr-container" class="qr-box">
+              <p class="hint">Sign in first to generate QR</p>
+            </div>
+            <button id="gen-qr" class="btn btn-sm">Generate QR Code</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="step">2</span>
+            <div>
+              <h2>Waiting for Watch</h2>
+              <p class="card-desc" id="pair-status">Save settings on your Pebble to complete pairing</p>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="hint">After scanning QR and saving on the watch config page, the desktop will auto-detect your Pebble key within seconds.</p>
+            <label class="field-label" style="margin-top:12px">Desktop Public Key (for manual entry)</label>
+            <code id="public-key" class="mono-block" style="font-size:9px;">Loading...</code>
+            <p class="hint">If QR doesn't work, paste this key into the Pebble config page manually.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Account Tab -->
+    <section id="tab-account" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <span class="step">Plan</span>
+          <div>
+            <h2>Free Plan</h2>
+            <p class="card-desc">500 messages, 7-day expiry</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <p id="sync-info" class="hint">Last sync: never</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="step">App</span>
+          <div>
+            <h2>Startup</h2>
+            <p class="card-desc">Run PebBeep in the background</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <label style="display:flex; align-items:center; justify-content:space-between; cursor:pointer; padding:0;">
+            <span style="font-size:13px;">Launch at login</span>
+            <input type="checkbox" id="auto-launch-toggle" style="width:18px; height:18px; accent-color:#6366f1;">
+          </label>
+          <p class="hint">PebBeep runs in the menu bar and relays messages to your watch</p>
+        </div>
+      </div>
+
+      <div class="card card-danger">
+        <div class="card-header">
+          <div>
+            <h2>Data</h2>
+            <p class="card-desc">All relay data is encrypted and auto-expires</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <button id="wipe-data" class="btn btn-sm btn-danger">Wipe All Data</button>
+          <p class="hint" style="margin-top:6px">Permanently deletes all messages from relay</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>var exports = {};</script>
+  <script src="settings.js"></script>
+</body>
+</html>

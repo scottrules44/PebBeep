@@ -1,0 +1,49 @@
+appId: com.pebbeep.desktop
+productName: PebBeep
+copyright: Copyright 2026 PebBeep
+
+directories:
+  output: dist
+  buildResources: assets
+
+files:
+  - dist/**/*
+  - assets/**/*
+  - "!**/*.ts"
+  - "!**/*.map"
+
+mac:
+  category: public.app-category.utilities
+  target:
+    - target: dmg
+      arch:
+        - x64
+        - arm64
+  artifactName: PebBeep-${version}-${arch}.${ext}
+  darkModeSupport: true
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: assets/entitlements.mac.plist
+  entitlementsInherit: assets/entitlements.mac.plist
+  # Notarization is enabled via env vars (APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID)
+  # or an API key (APPLE_API_KEY, APPLE_API_KEY_ID, APPLE_API_ISSUER). See docs/RELEASING.md.
+  notarize: true
+
+win:
+  target:
+    - nsis
+  artifactName: PebBeep-Setup-${version}.${ext}
+  # Unsigned for now — users will see SmartScreen warning.
+  # To sign: set WIN_CSC_LINK and WIN_CSC_KEY_PASSWORD env vars before build.
+
+nsis:
+  oneClick: true
+  allowToChangeInstallationDirectory: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+
+publish:
+  provider: github
+  owner: scottrules44
+  repo: PebBeep
+  releaseType: release

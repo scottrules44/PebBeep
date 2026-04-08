@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PebBeep — Beeper on Your Pebble</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a1a;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+    .hero {
+      text-align: center;
+      padding: 80px 20px 60px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+    .hero .tagline {
+      font-size: 20px;
+      color: #8892b0;
+      margin-bottom: 40px;
+      line-height: 1.5;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 40px;
+      text-align: left;
+    }
+    .feature {
+      background: #16213e;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #1a2744;
+    }
+    .feature h3 {
+      font-size: 15px;
+      color: #ccd6f6;
+      margin-bottom: 8px;
+    }
+    .feature p {
+      font-size: 13px;
+      color: #8892b0;
+      line-height: 1.5;
+    }
+    .cta {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(102,126,234,0.4); }
+    .btn-secondary {
+      background: #16213e;
+      color: #ccd6f6;
+      border: 1px solid #2d3748;
+    }
+    .btn-secondary:hover { background: #1a2744; }
+    .security {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+      text-align: center;
+    }
+    .security h2 {
+      font-size: 24px;
+      color: #ccd6f6;
+      margin-bottom: 16px;
+    }
+    .security p {
+      font-size: 14px;
+      color: #8892b0;
+      line-height: 1.7;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: #1c4532;
+      color: #68d391;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>PebBeep</h1>
+    <p class="tagline">
+      All your Beeper messages on your Pebble smartwatch.<br>
+      WhatsApp, Signal, Telegram, Discord, Slack — right on your wrist.
+    </p>
+
+    <div class="features">
+      <div class="feature">
+        <h3>All Your Chats</h3>
+        <p>Every platform Beeper supports, instantly on your Pebble.</p>
+      </div>
+      <div class="feature">
+        <h3>Quick Replies</h3>
+        <p>Canned responses to reply fast without pulling out your phone.</p>
+      </div>
+      <div class="feature">
+        <h3>End-to-End Encrypted</h3>
+        <p>Messages are encrypted before leaving your desktop. We never see your data.</p>
+      </div>
+      <div class="feature">
+        <h3>Bring Your Own DB</h3>
+        <p>Use your own PostgreSQL server. Full control, zero trust required.</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <a href="/download.html" class="btn btn-primary">Download Desktop App</a>
+      <a href="#setup" class="btn btn-secondary">Setup Guide</a>
+    </div>
+  </div>
+
+  <div class="security">
+    <h2>Security First</h2>
+    <p>
+      PebBeep uses NaCl authenticated encryption (Curve25519 + XSalsa20-Poly1305).
+      Your messages are encrypted on your desktop before they ever leave your machine.
+      Our relay only stores opaque encrypted blobs — we cannot read your messages.
+      You can wipe all your data at any time, and messages auto-expire.
+    </p>
+    <div class="badge-row">
+      <span class="badge">E2E Encrypted</span>
+      <span class="badge">Open Source</span>
+      <span class="badge">Auto-Expire</span>
+      <span class="badge">Wipe Anytime</span>
+      <span class="badge">BYOD Option</span>
+    </div>
+  </div>
+</body>
+</html>

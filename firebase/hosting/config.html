@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PebBeep Settings</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #111118; color: #d1d5db; font-size: 14px; padding: 16px; max-width: 420px; margin: 0 auto; }
+    h1 { font-size: 22px; text-align: center; color: #f3f4f6; margin-bottom: 4px; }
+    .subtitle { text-align: center; color: #6b7280; font-size: 12px; margin-bottom: 20px; }
+    .card { background: #1a1a24; border: 1px solid #2a2a3a; border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+    .card-header { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #2a2a3a; }
+    .card-header h2 { font-size: 14px; font-weight: 600; color: #e5e7eb; }
+    .card-desc { font-size: 11px; color: #6b7280; margin-top: 1px; }
+    .step { width: 26px; height: 26px; min-width: 26px; display: flex; align-items: center; justify-content: center; background: #2a2a3a; border-radius: 7px; font-size: 11px; font-weight: 700; color: #a5b4fc; }
+    .step-ok { background: #052e16; color: #4ade80; }
+    .card-body { padding: 12px 14px; }
+    label { display: block; font-size: 12px; color: #9ca3af; margin-bottom: 4px; margin-top: 10px; }
+    label:first-child { margin-top: 0; }
+    input[type="text"], input[type="email"], input[type="password"] { width: 100%; padding: 8px 10px; background: #0f0f15; border: 1px solid #2a2a3a; border-radius: 6px; color: #e5e7eb; font-size: 13px; font-family: inherit; outline: none; }
+    input:focus { border-color: #6366f1; }
+    input::placeholder { color: #4b5563; }
+    .btn { display: inline-block; padding: 8px 16px; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: #6366f1; color: #fff; }
+    .btn-primary:hover { background: #4f46e5; }
+    .btn-outline { background: transparent; color: #9ca3af; border: 1px solid #2a2a3a; }
+    .btn-danger { background: #1c0a0a; color: #f87171; border: 1px solid #2d1515; }
+    .btn-block { display: block; width: 100%; margin-top: 8px; }
+    .btn-row { display: flex; gap: 6px; margin-top: 8px; }
+    .hint { font-size: 11px; color: #4b5563; margin-top: 4px; }
+    .status { font-size: 12px; margin-top: 8px; padding: 8px; border-radius: 6px; display: none; }
+    .status.success { display: block; background: #052e16; color: #4ade80; }
+    .status.error { display: block; background: #1c0a0a; color: #f87171; }
+    .status.info { display: block; background: #0c1929; color: #60a5fa; }
+    .signed-in-box { background: #052e16; color: #4ade80; padding: 10px 14px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+    .signed-in-box .btn { font-size: 11px; padding: 4px 10px; }
+    .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+    .toggle-row + .toggle-row { border-top: 1px solid #2a2a3a; }
+    .toggle-label { font-size: 13px; color: #d1d5db; }
+    .toggle { position: relative; width: 42px; height: 24px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #2a2a3a; border-radius: 24px; transition: 0.2s; }
+    .toggle .slider:before { content: ""; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #6b7280; border-radius: 50%; transition: 0.2s; }
+    .toggle input:checked + .slider { background: #6366f1; }
+    .toggle input:checked + .slider:before { transform: translateX(18px); background: #fff; }
+    select { width: 100%; padding: 8px 10px; background: #0f0f15; border: 1px solid #2a2a3a; border-radius: 6px; color: #e5e7eb; font-size: 13px; font-family: inherit; outline: none; appearance: none; }
+    .qr-box { display: flex; justify-content: center; align-items: center; min-height: 160px; background: #0f0f15; border-radius: 8px; margin: 8px 0; border: 1px solid #2a2a3a; }
+  </style>
+</head>
+<body>
+  <h1>PebBeep Settings</h1>
+  <p class="subtitle">Beeper messages on your wrist</p>
+
+  <!-- Account -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step" id="auth-step">1</span>
+      <div><h2>Account</h2><p class="card-desc">Sign in to sync messages</p></div>
+    </div>
+    <div class="card-body">
+      <div id="auth-form">
+        <label>Email</label>
+        <input type="email" id="auth-email" placeholder="you@example.com">
+        <label>Password</label>
+        <input type="password" id="auth-password" placeholder="Password">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="signIn()">Sign In</button>
+          <button class="btn btn-outline" onclick="signUp()">Sign Up</button>
+        </div>
+        <a href="#" onclick="resetPassword(); return false;" style="display:block; text-align:center; margin-top:8px; color:#a5b4fc; font-size:11px; text-decoration:none;">Forgot Password?</a>
+        <div id="auth-status" class="status"></div>
+      </div>
+      <div id="auth-done" style="display:none">
+        <div class="signed-in-box">
+          <span id="auth-email-display">Signed in</span>
+          <button class="btn btn-outline" onclick="signOutUser()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pairing -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step" id="pair-step">2</span>
+      <div><h2>Pair with Desktop</h2><p class="card-desc">Scan QR code or enter key manually</p></div>
+    </div>
+    <div class="card-body">
+      <div id="qr-scanner-container" style="margin-bottom:8px;">
+        <button class="btn btn-primary btn-block" onclick="startQrScanner()" id="qr-scan-btn">Scan QR Code from Desktop App</button>
+        <div id="qr-reader" style="display:none; margin-top:8px; border-radius:8px; overflow:hidden;"></div>
+        <button class="btn btn-outline" onclick="stopQrScanner()" id="qr-stop-btn" style="display:none; margin-top:8px;">Stop Camera</button>
+        <div id="qr-status" class="status"></div>
+      </div>
+      <div style="text-align:center; color:#4b5563; font-size:11px; margin:6px 0;">— or enter manually —</div>
+      <label>Desktop Public Key</label>
+      <input type="text" id="peer-key" placeholder="Paste key from PebBeep desktop" oninput="onPeerKeyInput()">
+      <button class="btn btn-primary" id="pair-btn" onclick="pairNow()" style="width:100%; margin-top:8px; display:none;">Pair</button>
+      <div id="pair-result" class="status" style="margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- Quick Replies -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step">3</span>
+      <div><h2>Quick Replies</h2><p class="card-desc">Custom canned replies for your watch</p></div>
+    </div>
+    <div class="card-body">
+      <label>Reply 1</label>
+      <input type="text" id="reply1" placeholder="e.g. Be there in 5">
+      <label>Reply 2</label>
+      <input type="text" id="reply2" placeholder="e.g. In a meeting">
+      <label>Reply 3</label>
+      <input type="text" id="reply3" placeholder="e.g. Can't talk now">
+      <label>Reply 4</label>
+      <input type="text" id="reply4" placeholder="e.g. Love you">
+      <p class="hint">These appear alongside the 6 built-in replies (OK, On my way, Call me, Yes, No, Busy)</p>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div class="card">
+    <div class="card-header">
+      <span class="step">4</span>
+      <div><h2>Notifications</h2><p class="card-desc">How your watch alerts you</p></div>
+    </div>
+    <div class="card-body">
+      <div class="toggle-row">
+        <span class="toggle-label">Vibrate on new message</span>
+        <label class="toggle"><input type="checkbox" id="vibrate" checked><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Show notification popup</span>
+        <label class="toggle"><input type="checkbox" id="show-popup" checked><span class="slider"></span></label>
+      </div>
+      <label style="margin-top:12px">Check for messages</label>
+      <select id="poll-interval">
+        <option value="15">Every 15 seconds</option>
+        <option value="30" selected>Every 30 seconds</option>
+        <option value="60">Every minute</option>
+        <option value="300">Every 5 minutes</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Save / Cancel -->
+  <button class="btn btn-primary btn-block" onclick="saveConfig()" style="padding:12px; font-size:15px;">Save Settings</button>
+  <button class="btn btn-outline btn-block" onclick="cancel()">Cancel</button>
+  <div id="save-status" class="status" style="margin-top:8px;"></div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tweetnacl@1.0.3/nacl-fast.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script>
+    firebase.initializeApp({
+      apiKey: 'AIzaSyB1eSb6Xd-WQea1mX1sBtNL1OInkFlU-pA',
+      authDomain: 'pebbeep.firebaseapp.com',
+      projectId: 'pebbeep',
+    });
+
+    var auth = firebase.auth();
+    var currentUser = null;
+    var idToken = null;
+    var RELAY_URL = 'https://us-central1-pebbeep.cloudfunctions.net/api';
+
+    // --- Helpers ---
+    function getReturnTo() {
+      // Check URL params
+      var q = location.search.substring(1).split('&');
+      for (var i = 0; i < q.length; i++) {
+        var p = q[i].split('=');
+        if (p[0] === 'return_to') {
+          var url = decodeURIComponent(p.slice(1).join('='));
+          console.log('PebBeep config: return_to found: ' + url.substring(0, 60));
+          return url;
+        }
+      }
+      // Check hash (some Pebble implementations put return_to in hash)
+      var hash = location.hash;
+      if (hash && hash.indexOf('return_to=') !== -1) {
+        var match = hash.match(/return_to=([^&]*)/);
+        if (match) return decodeURIComponent(match[1]);
+      }
+      console.log('PebBeep config: no return_to found, using pebblejs://close#');
+      console.log('PebBeep config: full URL: ' + location.href.substring(0, 200));
+      return 'pebblejs://close#';
+    }
+
+    function getParam(name) {
+      var q = location.search.substring(1).split('&');
+      for (var i = 0; i < q.length; i++) {
+        var p = q[i].split('=');
+        if (p[0] === name) return decodeURIComponent(p[1]);
+      }
+      return '';
+    }
+
+    function showStatus(id, msg, type) {
+      var el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'status ' + type;
+    }
+
+    // --- Load saved settings from URL params ---
+    function loadParams() {
+      var v;
+      if (v = getParam('publicKey')) {
+        document.getElementById('peer-key').value = v;
+        // Will trigger key display + green check after auth loads
+        setTimeout(onPeerKeyInput, 500);
+      }
+      if (v = getParam('reply1')) document.getElementById('reply1').value = v;
+      if (v = getParam('reply2')) document.getElementById('reply2').value = v;
+      if (v = getParam('reply3')) document.getElementById('reply3').value = v;
+      if (v = getParam('reply4')) document.getElementById('reply4').value = v;
+      if (getParam('vibrate') === '0') document.getElementById('vibrate').checked = false;
+      if (getParam('showPopup') === '0') document.getElementById('show-popup').checked = false;
+      if (v = getParam('pollInterval')) document.getElementById('poll-interval').value = v;
+    }
+    loadParams();
+
+    // --- Auth ---
+    auth.onAuthStateChanged(function(user) {
+      if (user) { currentUser = user; showSignedIn(user); user.getIdToken().then(function(t) { idToken = t; }); }
+    });
+
+    function showSignedIn(user) {
+      document.getElementById('auth-form').style.display = 'none';
+      document.getElementById('auth-done').style.display = 'block';
+      document.getElementById('auth-email-display').textContent = user.email || 'Signed in';
+      document.getElementById('auth-step').className = 'step step-ok';
+      document.getElementById('auth-step').textContent = '✓';
+    }
+
+    function showSignedOut() {
+      document.getElementById('auth-form').style.display = 'block';
+      document.getElementById('auth-done').style.display = 'none';
+      document.getElementById('auth-step').className = 'step';
+      document.getElementById('auth-step').textContent = '1';
+      currentUser = null; idToken = null;
+    }
+
+    function signIn() {
+      var email = document.getElementById('auth-email').value.trim();
+      var pw = document.getElementById('auth-password').value;
+      if (!email || !pw) { showStatus('auth-status', 'Enter email and password', 'error'); return; }
+      showStatus('auth-status', 'Signing in...', 'info');
+      auth.signInWithEmailAndPassword(email, pw).then(function(c) { showSignedIn(c.user); return c.user.getIdToken(); }).then(function(t) { idToken = t; document.getElementById('auth-status').style.display = 'none'; }).catch(function(e) { showStatus('auth-status', e.message, 'error'); });
+    }
+
+    function signUp() {
+      var email = document.getElementById('auth-email').value.trim();
+      var pw = document.getElementById('auth-password').value;
+      if (!email || !pw) { showStatus('auth-status', 'Enter email and password', 'error'); return; }
+      if (pw.length < 6) { showStatus('auth-status', 'Password must be 6+ characters', 'error'); return; }
+      showStatus('auth-status', 'Creating account...', 'info');
+      auth.createUserWithEmailAndPassword(email, pw).then(function(c) { showSignedIn(c.user); return c.user.getIdToken(); }).then(function(t) { idToken = t; document.getElementById('auth-status').style.display = 'none'; }).catch(function(e) { showStatus('auth-status', e.message, 'error'); });
+    }
+
+    function signOutUser() { auth.signOut().then(showSignedOut); }
+
+    function resetPassword() {
+      var email = document.getElementById('auth-email').value.trim();
+      if (!email) { showStatus('auth-status', 'Enter your email first', 'error'); return; }
+      showStatus('auth-status', 'Sending reset email...', 'info');
+      auth.sendPasswordResetEmail(email).then(function() { showStatus('auth-status', 'Reset email sent! Check inbox.', 'success'); }).catch(function(e) { showStatus('auth-status', e.message, 'error'); });
+    }
+
+    // --- QR Scanner ---
+    var qrScanner = null;
+
+    function startQrScanner() {
+      document.getElementById('qr-reader').style.display = 'block';
+      document.getElementById('qr-scan-btn').style.display = 'none';
+      document.getElementById('qr-stop-btn').style.display = 'block';
+      showStatus('qr-status', 'Starting camera...', 'info');
+      qrScanner = new Html5Qrcode('qr-reader');
+      qrScanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 250 } },
+        function(text) {
+          stopQrScanner();
+          try { var d = JSON.parse(text); if (d.publicKey) document.getElementById('peer-key').value = d.publicKey; showStatus('qr-status', 'Key scanned!', 'success'); onPeerKeyInput(); pairNow(); }
+          catch(e) { document.getElementById('peer-key').value = text; showStatus('qr-status', 'Scanned!', 'success'); onPeerKeyInput(); pairNow(); }
+        }, function() {}
+      ).catch(function(e) { showStatus('qr-status', 'Camera error: ' + e, 'error'); stopQrScanner(); });
+    }
+
+    function stopQrScanner() {
+      if (qrScanner) { qrScanner.stop().catch(function(){}); qrScanner = null; }
+      document.getElementById('qr-reader').style.display = 'none';
+      document.getElementById('qr-scan-btn').style.display = 'block';
+      document.getElementById('qr-stop-btn').style.display = 'none';
+    }
+
+    // --- Pebble key auto-generation ---
+    var pebbleKeyPair = null;
+
+    function ensurePebbleKey() {
+      if (!pebbleKeyPair) {
+        // Try to use existing keypair from URL params (from PebbleKit JS)
+        var existingPk = getParam('pebblePk');
+        var existingSk = getParam('pebbleSk');
+        if (existingPk && existingSk) {
+          console.log('PebBeep config: Using existing Pebble keypair from JS');
+          pebbleKeyPair = { publicKey: existingPk, secretKey: existingSk, fromParams: true };
+        } else {
+          console.log('PebBeep config: Generating new Pebble keypair');
+          pebbleKeyPair = nacl.box.keyPair();
+        }
+      }
+      return pebbleKeyPair;
+    }
+
+    var handshakeSent = false;
+
+    function onPeerKeyInput() {
+      var val = document.getElementById('peer-key').value.trim();
+      if (val.length > 20) {
+        document.getElementById('pair-btn').style.display = 'block';
+        var kp = ensurePebbleKey();
+        var pk = kp.fromParams ? kp.publicKey : btoa(String.fromCharCode.apply(null, kp.publicKey));
+        document.getElementById('pebble-key-display').textContent = pk;
+        document.getElementById('pebble-key-section').style.display = 'block';
+        document.getElementById('pair-step').className = 'step step-ok';
+        document.getElementById('pair-step').textContent = '✓';
+
+        // Auto-send Pebble key to desktop via relay (if signed in)
+        if (idToken && !handshakeSent) {
+          handshakeSent = true;
+          fetch(RELAY_URL + '/messages', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ nonce: btoa('handshake-pebble-key!'), ciphertext: btoa(pk), direction: 'outgoing', chatId: '__handshake__', timestamp: Date.now(), expiresAt: Date.now() + 86400000 }] })
+          }).then(function() {
+            showStatus('qr-status', 'Key sent to desktop automatically!', 'success');
+          }).catch(function() {});
+        }
+      } else {
+        document.getElementById('pair-btn').style.display = 'none';
+        document.getElementById('pair-step').className = 'step';
+        document.getElementById('pair-step').textContent = '2';
+        handshakeSent = false;
+      }
+    }
+
+    function pairNow() {
+      var val = document.getElementById('peer-key').value.trim();
+      if (val.length < 20) {
+        showStatus('pair-result', 'Enter the desktop public key first', 'error');
+        return;
+      }
+      if (!idToken) {
+        showStatus('pair-result', 'Sign in first', 'error');
+        return;
+      }
+
+      showStatus('pair-result', 'Pairing...', 'info');
+
+      var kp = ensurePebbleKey();
+      var pk = kp.fromParams ? kp.publicKey : btoa(String.fromCharCode.apply(null, kp.publicKey));
+
+      // Push handshake to relay
+      fetch(RELAY_URL + '/messages', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: [{ nonce: btoa('handshake-pebble-key!'), ciphertext: btoa(pk), direction: 'outgoing', chatId: '__handshake__', timestamp: Date.now(), expiresAt: Date.now() + 86400000 }] })
+      }).then(function(r) { return r.json(); }).then(function() {
+        showStatus('pair-result', 'Paired! Desktop will detect your key automatically.', 'success');
+        document.getElementById('pair-step').className = 'step step-ok';
+        document.getElementById('pair-step').textContent = '✓';
+        document.getElementById('pair-btn').style.display = 'none';
+      }).catch(function(err) {
+        showStatus('pair-result', 'Error: ' + err.message, 'error');
+      });
+    }
+
+    function copyPebbleKey() {
+      var text = document.getElementById('pebble-key-display').textContent;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function() {
+          document.getElementById('copy-hint').textContent = 'Copied!';
+          document.getElementById('copy-hint').style.color = '#4ade80';
+          setTimeout(function() {
+            document.getElementById('copy-hint').textContent = 'Tap to copy';
+            document.getElementById('copy-hint').style.color = '';
+          }, 2000);
+        });
+      } else {
+        // Fallback
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        document.getElementById('copy-hint').textContent = 'Copied!';
+        document.getElementById('copy-hint').style.color = '#4ade80';
+      }
+    }
+
+    // --- Save ---
+    function saveConfig() {
+      if (!idToken) { showStatus('save-status', 'Please sign in first', 'error'); return; }
+      showStatus('save-status', 'Saving...', 'info');
+
+      var peerKey = document.getElementById('peer-key').value.trim();
+      var alreadyPaired = getParam('signedIn') === '1' && getParam('publicKey');
+
+      // Build config object first
+      var config = {
+        relayUrl: RELAY_URL,
+        authToken: idToken,
+        refreshToken: currentUser ? currentUser.refreshToken : '',
+        publicKey: peerKey,
+        userId: currentUser ? currentUser.uid : '',
+        userEmail: currentUser ? currentUser.email : '',
+          customReply1: document.getElementById('reply1').value,
+        customReply1: document.getElementById('reply1').value,
+        customReply2: document.getElementById('reply2').value,
+        customReply3: document.getElementById('reply3').value,
+        customReply4: document.getElementById('reply4').value,
+        vibrate: document.getElementById('vibrate').checked,
+        showPopup: document.getElementById('show-popup').checked,
+        pollInterval: parseInt(document.getElementById('poll-interval').value, 10)
+      };
+
+      function finishSave() {
+        var encoded = encodeURIComponent(JSON.stringify(config));
+        var returnTo = getReturnTo();
+        if (returnTo.indexOf('pebblejs') !== -1 || returnTo.indexOf('cloudpebble') !== -1) {
+          showStatus('save-status', 'Saved! Closing...', 'success');
+          setTimeout(function() { document.location = returnTo + encoded; }, 800);
+        } else {
+          showStatus('save-status', 'Settings saved!', 'success');
+        }
+      }
+
+      // Only generate new keys + push handshake if NOT already paired
+      // Always push handshake — ensures desktop has the current Pebble key
+      if (peerKey) {
+        var kp = ensurePebbleKey();
+        var pebblePk, pebbleSk;
+        if (kp.fromParams) {
+          // Already base64 strings from PebbleKit JS
+          pebblePk = kp.publicKey;
+          pebbleSk = kp.secretKey;
+        } else {
+          // Raw Uint8Array from nacl.box.keyPair()
+          pebblePk = btoa(String.fromCharCode.apply(null, kp.publicKey));
+          pebbleSk = btoa(String.fromCharCode.apply(null, kp.secretKey));
+        }
+        config.pebblePublicKey = pebblePk;
+        config.pebbleSecretKey = pebbleSk;
+
+        fetch(RELAY_URL + '/messages', {
+          method: 'POST',
+          headers: { 'Authorization': 'Bearer ' + idToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: [{ nonce: btoa('handshake-pebble-key!'), ciphertext: btoa(pebblePk), direction: 'outgoing', chatId: '__handshake__', timestamp: Date.now(), expiresAt: Date.now() + 86400000 }] })
+        }).then(function(r) { return r.json(); }).then(finishSave)
+          .catch(function(e) { showStatus('save-status', 'Error: ' + e.message, 'error'); });
+      } else {
+        // Already paired or no peer key — just save settings
+        finishSave();
+      }
+    }
+
+    function cancel() {
+      var returnTo = getReturnTo();
+      document.location = returnTo;
+    }
+  </script>
+</body>
+</html>

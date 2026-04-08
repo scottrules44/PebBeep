@@ -1,0 +1,27 @@
+{
+  "name": "pebbeep",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Send and receive Beeper messages on your Pebble smartwatch",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scottrules44/PebBeep.git"
+  },
+  "workspaces": [
+    "shared",
+    "firebase/functions",
+    "desktop"
+  ],
+  "scripts": {
+    "build:shared": "npm run build --workspace=shared",
+    "build:functions": "npm run build --workspace=firebase/functions",
+    "build:desktop": "npm run build --workspace=desktop",
+    "build": "npm run build:shared && npm run build:functions && npm run build:desktop",
+    "test": "npm test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@types/auto-launch": "^5.0.5",
+    "@types/pg": "^8.20.0",
+    "@types/qrcode": "^1.5.6"
+  }
+}
