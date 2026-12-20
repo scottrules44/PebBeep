@@ -18,6 +18,10 @@ body {
   height: 28px;
   -webkit-app-region: drag;
 }
+body:not(.platform-darwin) .drag-bar {
+  height: 12px;
+  -webkit-app-region: no-drag;
+}
 
 /* Header */
 .header {

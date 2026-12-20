@@ -15,12 +15,15 @@ export function registerIpcHandlers(deps: {
   showSettings: () => void;
   reconnect: () => Promise<void>;
 }): void {
-  // --- Status ---
   // --- Auto-launch ---
+  // An AppImage runs from a temporary mount; launch-at-login has to point at
+  // the .AppImage file itself (APPIMAGE), or it breaks after a reboot.
+  const autoLaunchPath = process.env.APPIMAGE || undefined;
+
   ipcMain.handle('get-auto-launch', async () => {
     try {
       const AutoLaunch = require('auto-launch');
-      const al = new AutoLaunch({ name: 'PebBeep' });
+      const al = new AutoLaunch({ name: 'PebBeep', path: autoLaunchPath });
       return { enabled: await al.isEnabled() };
     } catch { return { enabled: false }; }
   });
@@ -28,7 +31,7 @@ export function registerIpcHandlers(deps: {
   ipcMain.handle('set-auto-launch', async (_event, enabled: boolean) => {
     try {
       const AutoLaunch = require('auto-launch');
-      const al = new AutoLaunch({ name: 'PebBeep', isHidden: true });
+      const al = new AutoLaunch({ name: 'PebBeep', isHidden: true, path: autoLaunchPath });
       if (enabled) await al.enable();
       else await al.disable();
       return { enabled };

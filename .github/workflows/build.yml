@@ -134,7 +134,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mac-dmg
-          path: desktop/dist/*.dmg
+          path: desktop/release/*.dmg
 
   build-windows:
     needs: version
@@ -173,10 +173,53 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: win-installer
-          path: desktop/dist/*.exe
+          path: desktop/release/*.exe
+
+  build-linux:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # keytar builds against libsecret when no prebuilt binary matches
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Stamp version
+        shell: bash
+        env:
+          APP_VERSION: ${{ needs.version.outputs.semver }}
+        run: node scripts/set-version.js "$APP_VERSION"
+
+      - name: Build shared
+        run: npx tsc --project shared/tsconfig.json
+
+      - name: Build desktop
+        run: npm run build
+        working-directory: desktop
+
+      - name: Build Linux packages (AppImage + deb)
+        run: npx electron-builder --linux --publish never
+        working-directory: desktop
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.deb
 
   release:
-    needs: [version, build-mac, build-windows]
+    needs: [version, build-mac, build-windows, build-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -191,6 +234,12 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: win-installer
+          path: dist
+
+      - name: Download Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-packages
           path: dist
 
       - name: Create GitHub Release

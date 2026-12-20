@@ -144,13 +144,14 @@
       </select>
       <label style="margin-top:12px">When PebBeep is closed</label>
       <select id="bg-check">
-        <option value="0" selected>Don't check</option>
+        <option value="0">Don't check</option>
         <option value="5">Check every 5 minutes</option>
         <option value="10">Check every 10 minutes</option>
         <option value="15">Check every 15 minutes</option>
-        <option value="30">Check every 30 minutes</option>
+        <option value="30" selected>Check every 30 minutes</option>
+        <option value="60">Check every hour</option>
       </select>
-      <p class="card-desc" style="margin-top:6px">The watch briefly opens PebBeep to look for new messages, then goes back to your watchface if there are none. Skipped during Quiet Time. Uses more battery at shorter intervals.</p>
+      <p class="card-desc" style="margin-top:6px">The watch briefly opens PebBeep to look for new messages, then goes back to your watchface if there are none. Skipped during Quiet Time. Shorter intervals use more battery; choose "Don't check" to turn this off.</p>
     </div>
   </div>
 

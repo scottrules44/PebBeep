@@ -9,6 +9,7 @@
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #111118; color: #d1d5db; font-size: 13px; overflow-y: auto; }
 .app { padding: 0 16px 20px; min-height: 100vh; }
 .drag-bar { height: 28px; -webkit-app-region: drag; }
+body:not(.platform-darwin) .drag-bar { height: 12px; -webkit-app-region: no-drag; }
 .header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 14px; -webkit-app-region: drag; }
 .header-left { display: flex; align-items: center; gap: 10px; }
 .logo { width: 28px; height: 28px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }

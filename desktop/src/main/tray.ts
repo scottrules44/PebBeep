@@ -25,6 +25,11 @@ export class PebBeepTray {
     if (process.platform === 'darwin') icon.setTemplateImage(true);
     this.tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon);
     this.tray.setToolTip('PebBeep');
+    // macOS opens the menu on click. On Windows (and Linux trays that report
+    // clicks) a left click should open the app; right click shows the menu.
+    if (process.platform !== 'darwin') {
+      this.tray.on('click', () => this.onSettings());
+    }
     this.updateMenu();
   }
 

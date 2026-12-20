@@ -55,7 +55,9 @@ function createWindow(): BrowserWindow {
     height: 640,
     show: false,
     resizable: true,
-    titleBarStyle: 'hiddenInset',
+    // macOS: traffic lights over the content. Windows/Linux: keep the native
+    // frame but hide Electron's default File/Edit/View menu bar.
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hiddenInset' as const } : { autoHideMenuBar: true }),
     title: 'PebBeep',
     icon: path.join(__dirname, '..', '..', 'assets', 'icon.png'),
     backgroundColor: '#111118',
@@ -277,7 +279,20 @@ const autoLauncher = new AutoLaunch({
   isHidden: true,
 });
 
+// One copy only: a second one (e.g. launched at login and then opened by
+// hand) would run its own sync and push every message to the relay twice.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => showSettings());
+}
+
+// Windows groups taskbar entries and notifications by this id
+if (process.platform === 'win32') app.setAppUserModelId('com.pebbeep.desktop');
+
 app.whenReady().then(async () => {
+  if (!app.hasSingleInstanceLock()) return;
+
   // Initialize encryption keys on first run
   await initializeKeys();
   try {

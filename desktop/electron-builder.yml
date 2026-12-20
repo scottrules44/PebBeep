@@ -3,7 +3,9 @@ productName: PebBeep
 copyright: Copyright 2026 PebBeep
 
 directories:
-  output: dist
+  # Installers go here, apart from the compiled app in dist/ (which is what
+  # gets packaged), so one build's output never ends up inside the next.
+  output: release
   buildResources: assets
 
 files:
@@ -19,7 +21,8 @@ mac:
       arch:
         - x64
         - arm64
-  artifactName: PebBeep-${version}-${arch}.${ext}
+  # Fixed names so the download page can link to releases/latest
+  artifactName: PebBeep-${arch}.${ext}
   darkModeSupport: true
   hardenedRuntime: true
   gatekeeperAssess: false
@@ -32,9 +35,31 @@ mac:
 win:
   target:
     - nsis
-  artifactName: PebBeep-Setup-${version}.${ext}
+  artifactName: PebBeep-Setup.${ext}
   # Unsigned for now — users will see SmartScreen warning.
   # To sign: set WIN_CSC_LINK and WIN_CSC_KEY_PASSWORD env vars before build.
+
+linux:
+  # Beeper Desktop ships for Linux too. The keychain needs a Secret Service
+  # provider (GNOME Keyring or KWallet), hence libsecret.
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: deb
+      arch: [x64]
+  category: Network;InstantMessaging
+  icon: assets/icon.png
+  artifactName: PebBeep-${arch}.${ext}
+  synopsis: Beeper messages on your Pebble smartwatch
+  maintainer: PebBeep
+  description: Relays Beeper Desktop messages to the PebBeep watchapp.
+
+deb:
+  depends:
+    - libsecret-1-0
+    - libnotify4
+    - libxtst6
+    - libnss3
 
 nsis:
   oneClick: true

@@ -1,6 +1,7 @@
 declare global {
   interface Window {
     pebbeep: {
+      platform: string;
       getStatus: () => Promise<any>;
       signIn: (email: string, password: string) => Promise<{ uid: string }>;
       signUp: (email: string, password: string) => Promise<{ uid: string }>;
@@ -25,6 +26,10 @@ declare global {
     };
   }
 }
+
+// The top drag strip leaves room for the macOS window buttons; Windows and
+// Linux have a native title bar instead.
+document.body.classList.add(`platform-${window.pebbeep.platform}`);
 
 // --- Helpers ---
 const $ = (id: string) => document.getElementById(id)!;
