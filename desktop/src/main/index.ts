@@ -280,6 +280,12 @@ const autoLauncher = new AutoLaunch({
 app.whenReady().then(async () => {
   // Initialize encryption keys on first run
   await initializeKeys();
+  try {
+    await keyStore.migrateSecretsToKeychain();
+  } catch (err) {
+    console.error('PebBeep: Could not move secrets to the keychain:', err);
+  }
+  await keyStore.loadBeeperToken();
 
   // Initialize Firebase Auth
   const firebaseConfig = getFirebaseConfig();
@@ -304,13 +310,12 @@ app.whenReady().then(async () => {
     console.error('PebBeep: Auth error:', err);
   });
 
-  // Auto-sign-in with saved credentials
-  const savedEmail = keyStore.store.get('authEmail' as any) as string | undefined;
-  const savedPass = keyStore.store.get('authPass' as any) as string | undefined;
-  if (savedEmail && savedPass) {
-    console.log('PebBeep: Auto-signing in as', savedEmail);
+  // Auto-sign-in with saved credentials (password kept in the keychain)
+  const saved = await keyStore.getAuthCredentials();
+  if (saved) {
+    console.log('PebBeep: Auto-signing in');
     try {
-      await firebaseAuth.signInWithEmail(savedEmail, savedPass);
+      await firebaseAuth.signInWithEmail(saved.email, saved.password);
     } catch (err) {
       console.error('PebBeep: Auto-sign-in failed:', err);
     }

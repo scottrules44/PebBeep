@@ -48,7 +48,7 @@ export function registerIpcHandlers(deps: {
       peerPublicKey: keyStore.getPeerPublicKey(),
       relayMode: keyStore.getRelayMode(),
       signedIn: auth?.isSignedIn() ?? false,
-      hasAuthCredentials: !!(keyStore.store.get('authEmail' as any)),
+      hasAuthCredentials: keyStore.hasAuthCredentials(),
       uid: auth?.getUid() ?? null,
       sync: sync?.getStatus() ?? { state: 'idle', lastSync: 0 },
     };
@@ -60,9 +60,8 @@ export function registerIpcHandlers(deps: {
     if (!auth) throw new Error('Firebase not configured');
     const result = await auth.signInWithEmail(email, password);
     keyStore.setUserId(result.uid);
-    // Save credentials for auto-sign-in on next launch
-    keyStore.store.set('authEmail' as any, email as any);
-    keyStore.store.set('authPass' as any, password as any);
+    // Save credentials for auto-sign-in on next launch (password in keychain)
+    await keyStore.setAuthCredentials(email, password);
     await deps.reconnect();
     return result;
   });
@@ -72,9 +71,8 @@ export function registerIpcHandlers(deps: {
     if (!auth) throw new Error('Firebase not configured');
     const result = await auth.signUpWithEmail(email, password);
     keyStore.setUserId(result.uid);
-    // Save credentials for auto-sign-in on next launch
-    keyStore.store.set('authEmail' as any, email as any);
-    keyStore.store.set('authPass' as any, password as any);
+    // Save credentials for auto-sign-in on next launch (password in keychain)
+    await keyStore.setAuthCredentials(email, password);
     await deps.reconnect();
     return result;
   });
@@ -90,8 +88,7 @@ export function registerIpcHandlers(deps: {
     const auth = deps.getAuth();
     if (auth) await auth.signOut();
     // Clear saved credentials
-    keyStore.store.delete('authEmail' as any);
-    keyStore.store.delete('authPass' as any);
+    await keyStore.clearAuthCredentials();
     return { signedOut: true };
   });
 
@@ -104,13 +101,13 @@ export function registerIpcHandlers(deps: {
   });
 
   ipcMain.handle('save-beeper-token', async (_event, token: string) => {
-    keyStore.setBeeperToken(token);
+    await keyStore.setBeeperToken(token);
     await deps.reconnect();
     return { saved: true };
   });
 
   ipcMain.handle('disconnect-beeper', async () => {
-    keyStore.setBeeperToken('');
+    await keyStore.setBeeperToken('');
     const beeper = deps.getBeeper();
     if (beeper) beeper.disconnect();
     return { disconnected: true };

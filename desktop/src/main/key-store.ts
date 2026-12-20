@@ -6,6 +6,8 @@ const SERVICE_NAME = 'com.pebbeep.desktop';
 const ACCOUNT_SECRET_KEY = 'secret-key';
 const ACCOUNT_SALT = 'chat-salt';
 const ACCOUNT_NTFY_TOKEN = 'ntfy-token';
+const ACCOUNT_BEEPER_TOKEN = 'beeper-token';
+const ACCOUNT_AUTH_PASSWORD = 'auth-password';
 
 const store = new Store<{
   publicKey: string;
@@ -71,12 +73,64 @@ export function setPeerPublicKey(key: string): void {
   store.set('paired', true);
 }
 
-export function getBeeperToken(): string | null {
-  return store.get('beeperToken');
+/**
+ * Older versions kept the Beeper token and the account password in the
+ * plain-text settings file. Move them into the OS keychain once, at startup.
+ */
+export async function migrateSecretsToKeychain(): Promise<void> {
+  const legacyToken = store.get('beeperToken');
+  if (legacyToken) {
+    await keytar.setPassword(SERVICE_NAME, ACCOUNT_BEEPER_TOKEN, legacyToken);
+    console.log('PebBeep: Moved Beeper token to the keychain');
+  }
+  store.delete('beeperToken');
+
+  const legacyPass = store.get('authPass' as any) as string | undefined;
+  if (legacyPass) {
+    await keytar.setPassword(SERVICE_NAME, ACCOUNT_AUTH_PASSWORD, legacyPass);
+    console.log('PebBeep: Moved saved password to the keychain');
+  }
+  store.delete('authPass' as any);
 }
 
-export function setBeeperToken(token: string): void {
-  store.set('beeperToken', token);
+// Cached so status checks can stay synchronous; loaded by loadBeeperToken().
+let beeperTokenCache: string | null = null;
+
+export async function loadBeeperToken(): Promise<string | null> {
+  beeperTokenCache = await keytar.getPassword(SERVICE_NAME, ACCOUNT_BEEPER_TOKEN);
+  return beeperTokenCache;
+}
+
+export function getBeeperToken(): string | null {
+  return beeperTokenCache;
+}
+
+export async function setBeeperToken(token: string): Promise<void> {
+  if (token) await keytar.setPassword(SERVICE_NAME, ACCOUNT_BEEPER_TOKEN, token);
+  else await keytar.deletePassword(SERVICE_NAME, ACCOUNT_BEEPER_TOKEN);
+  beeperTokenCache = token || null;
+}
+
+/** Saved sign-in for auto-sign-in at launch; the password lives in the keychain. */
+export async function getAuthCredentials(): Promise<{ email: string; password: string } | null> {
+  const email = store.get('authEmail' as any) as string | undefined;
+  if (!email) return null;
+  const password = await keytar.getPassword(SERVICE_NAME, ACCOUNT_AUTH_PASSWORD);
+  return password ? { email, password } : null;
+}
+
+export async function setAuthCredentials(email: string, password: string): Promise<void> {
+  store.set('authEmail' as any, email as any);
+  await keytar.setPassword(SERVICE_NAME, ACCOUNT_AUTH_PASSWORD, password);
+}
+
+export async function clearAuthCredentials(): Promise<void> {
+  store.delete('authEmail' as any);
+  await keytar.deletePassword(SERVICE_NAME, ACCOUNT_AUTH_PASSWORD);
+}
+
+export function hasAuthCredentials(): boolean {
+  return !!store.get('authEmail' as any);
 }
 
 export function getRelayMode(): 'firebase' | 'postgres' {
