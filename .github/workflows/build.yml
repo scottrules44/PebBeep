@@ -206,6 +206,10 @@ jobs:
         run: npm run build
         working-directory: desktop
 
+      - name: Run desktop tests
+        run: npm test
+        working-directory: desktop
+
       - name: Build Linux packages (AppImage + deb)
         run: npx electron-builder --linux --publish never
         working-directory: desktop
