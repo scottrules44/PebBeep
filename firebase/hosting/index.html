@@ -81,6 +81,61 @@
       border: 1px solid #2d3748;
     }
     .btn-secondary:hover { background: #1a2744; }
+    .setup {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 20px 20px 20px;
+    }
+    .setup h2 {
+      font-size: 24px;
+      color: #ccd6f6;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .setup ol {
+      list-style: none;
+      counter-reset: step;
+      display: grid;
+      gap: 12px;
+    }
+    .setup li {
+      counter-increment: step;
+      background: #16213e;
+      border: 1px solid #1a2744;
+      border-radius: 12px;
+      padding: 16px 20px 16px 60px;
+      position: relative;
+      font-size: 14px;
+      color: #8892b0;
+      line-height: 1.6;
+    }
+    .setup li::before {
+      content: counter(step);
+      position: absolute;
+      left: 18px;
+      top: 16px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      line-height: 26px;
+    }
+    .setup li strong { color: #ccd6f6; }
+    .setup a { color: #8b9cf4; }
+    .setup .tip {
+      margin-top: 16px;
+      font-size: 13px;
+      color: #8892b0;
+      line-height: 1.6;
+      text-align: center;
+    }
+    @media (max-width: 560px) {
+      .features { grid-template-columns: 1fr; }
+    }
     .security {
       max-width: 640px;
       margin: 0 auto;
@@ -141,6 +196,22 @@
         <h3>Bring Your Own DB</h3>
         <p>Use your own PostgreSQL server. Full control, zero trust required.</p>
       </div>
+      <div class="feature">
+        <h3>Every Pebble, Touch Included</h3>
+        <p>Works on every Pebble, from the original to Pebble Time 2 and Round 2, with touch controls and bigger text on the new screens.</p>
+      </div>
+      <div class="feature">
+        <h3>Alerts When the App Is Closed</h3>
+        <p>Optional background checks on the watch, or real-time alerts through the free ntfy app, which works on iPhone too.</p>
+      </div>
+      <div class="feature">
+        <h3>Mac, Windows &amp; Linux</h3>
+        <p>The desktop app runs wherever Beeper Desktop does and keeps your passwords in the system keychain.</p>
+      </div>
+      <div class="feature">
+        <h3>Reply From Your Wrist</h3>
+        <p>Canned replies or voice on watches with a mic. On touch watches you confirm before anything is sent.</p>
+      </div>
     </div>
 
     <div class="cta">
@@ -148,6 +219,21 @@
       <a href="https://apps.repebble.com/8b5a3a62e2ba4522840fb658" class="btn btn-secondary">Get Pebble App</a>
       <a href="#setup" class="btn btn-secondary">Setup Guide</a>
     </div>
+  </div>
+
+  <div class="setup" id="setup">
+    <h2>Setup Guide</h2>
+    <ol>
+      <li><strong>Turn on Beeper's Desktop API.</strong> In Beeper Desktop (v4.1.169 or later) open Settings &rarr; Developers &rarr; Desktop API.</li>
+      <li><strong>Install PebBeep for desktop</strong> from the <a href="/download.html">download page</a>, then sign in or create a free account. Under Approved Connections in Beeper, click + and allow PebBeep to send messages.</li>
+      <li><strong>Install the watch app</strong> from the <a href="https://apps.repebble.com/8b5a3a62e2ba4522840fb658">Rebble app store</a>.</li>
+      <li><strong>Pair.</strong> In the Pebble phone app, open PebBeep's settings and scan the QR code the desktop app shows, then save. The desktop app picks up your watch within seconds.</li>
+    </ol>
+    <p class="tip">
+      Want alerts while PebBeep is closed? Pick an interval under <em>When PebBeep is closed</em> in the watch app's settings,
+      or turn on <em>Phone Notifications</em> in the desktop app and subscribe to your topic in the
+      <a href="https://ntfy.sh">ntfy</a> app.
+    </p>
   </div>
 
   <div class="security">

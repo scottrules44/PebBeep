@@ -32,7 +32,7 @@
 <body>
   <div class="container">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: April 2026</p>
+    <p class="updated">Last updated: December 2026</p>
 
     <div class="highlight">
       <strong>TL;DR:</strong> We cannot read your messages. They are encrypted on your device
@@ -57,6 +57,25 @@
       <li>Contact names or phone numbers</li>
     </ul>
 
+    <h2>Stored On Your Computer</h2>
+    <ul>
+      <li>Your PebBeep password, Beeper access token and ntfy token are kept in your operating system's keychain (macOS Keychain, Windows Credential Manager, or GNOME Keyring / KWallet on Linux), not in plain files.</li>
+      <li>Your encryption keys and settings stay in the desktop app's local storage and on your phone.</li>
+    </ul>
+
+    <h2>Optional Phone Notifications (ntfy)</h2>
+    <p>If you turn on <em>Phone Notifications</em> in the desktop app, it sends a notification for each
+      new message to the ntfy server you choose (ntfy.sh or your own). This is off by default. What gets sent
+      depends on the detail level you pick:</p>
+    <ul>
+      <li><strong>Full</strong> — sender, chat name and message text. The ntfy server can read these.</li>
+      <li><strong>Sender only</strong> — sender and chat name, no message text.</li>
+      <li><strong>Generic</strong> — just "New message".</li>
+    </ul>
+    <p>These notifications go straight from your computer to ntfy, not through PebBeep's servers. Anyone who
+      knows your topic name can subscribe to it, so pick a hard-to-guess name or use an access token.
+      See <a href="https://ntfy.sh/docs/privacy/">ntfy's privacy policy</a>.</p>
+
     <h2>Data Retention</h2>
     <ul>
       <li>Free plan: messages auto-expire after 7 days</li>
@@ -75,6 +94,8 @@
       <li><strong>Firebase</strong> (Google) — hosting, authentication, database</li>
       <li><strong>Stripe</strong> — payment processing (paid plans only)</li>
       <li><strong>Beeper</strong> — runs locally on your desktop, no data sent to Beeper from PebBeep</li>
+      <li><strong>ntfy</strong> — only if you turn on phone notifications (see above)</li>
+      <li><strong>jsDelivr / unpkg / Google</strong> — serve the scripts on the watch settings page, pinned with integrity hashes so they can't be swapped</li>
     </ul>
 
     <h2>Contact</h2>
