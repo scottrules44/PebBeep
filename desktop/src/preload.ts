@@ -31,6 +31,11 @@ contextBridge.exposeInMainWorld('pebbeep', {
   unpair: () => ipcRenderer.invoke('unpair'),
   getQrCode: () => ipcRenderer.invoke('get-qr-code'),
 
+  // Phone notifications
+  getNotifyConfig: () => ipcRenderer.invoke('get-notify-config'),
+  saveNotifyConfig: (config: any) => ipcRenderer.invoke('save-notify-config', config),
+  testNotify: (config: any) => ipcRenderer.invoke('test-notify', config),
+
   // Sync
   forceSync: () => ipcRenderer.invoke('force-sync'),
 

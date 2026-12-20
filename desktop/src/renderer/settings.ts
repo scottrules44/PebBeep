@@ -15,6 +15,9 @@ declare global {
       forceSync: () => Promise<{ synced: boolean }>;
       wipeData: () => Promise<{ wiped: boolean; messagesDeleted: number }>;
       unpair: () => Promise<{ unpaired: boolean }>;
+      getNotifyConfig: () => Promise<{ enabled: boolean; topicUrl: string; detail: string; hasToken: boolean }>;
+      saveNotifyConfig: (config: any) => Promise<{ saved: boolean }>;
+      testNotify: (config: any) => Promise<{ sent: boolean }>;
       onStatusUpdate: (callback: (status: any) => void) => void;
       onAuthStateChanged: (callback: (state: any) => void) => void;
       onPaired: (callback: (data: any) => void) => void;
@@ -198,8 +201,54 @@ $('wipe-data').addEventListener('click', async () => {
   alert(`Deleted ${r.messagesDeleted} messages.`);
 });
 
+// --- Phone notifications (ntfy) ---
+function readNotifyForm() {
+  const token = ($('notify-token') as HTMLInputElement).value;
+  return {
+    enabled: ($('notify-enabled') as HTMLInputElement).checked,
+    topicUrl: ($('notify-url') as HTMLInputElement).value.trim(),
+    detail: ($('notify-detail') as HTMLSelectElement).value,
+    // Blank keeps the saved token
+    token: token ? token : undefined,
+  };
+}
+
+async function loadNotifyForm() {
+  try {
+    const c = await window.pebbeep.getNotifyConfig();
+    ($('notify-enabled') as HTMLInputElement).checked = c.enabled;
+    ($('notify-url') as HTMLInputElement).value = c.topicUrl;
+    ($('notify-detail') as HTMLSelectElement).value = c.detail;
+    ($('notify-token') as HTMLInputElement).placeholder =
+      c.hasToken ? 'Access token saved (type to replace)' : 'Access token (optional)';
+    $('notify-check').classList.toggle('done', c.enabled && !!c.topicUrl);
+  } catch {}
+}
+
+$('notify-test').addEventListener('click', async () => {
+  const cfg = readNotifyForm();
+  if (!cfg.topicUrl) { setStatus('notify-status', 'Enter your ntfy topic URL', 'error'); return; }
+  setStatus('notify-status', 'Sending...');
+  try {
+    await window.pebbeep.testNotify(cfg);
+    setStatus('notify-status', 'Sent! Check your phone and watch.', 'success');
+  } catch (e: any) { setStatus('notify-status', e.message || 'Test failed', 'error'); }
+});
+
+$('notify-save').addEventListener('click', async () => {
+  const cfg = readNotifyForm();
+  if (cfg.enabled && !cfg.topicUrl) { setStatus('notify-status', 'Enter your ntfy topic URL', 'error'); return; }
+  try {
+    await window.pebbeep.saveNotifyConfig(cfg);
+    ($('notify-token') as HTMLInputElement).value = '';
+    await loadNotifyForm();
+    setStatus('notify-status', 'Saved', 'success');
+  } catch (e: any) { setStatus('notify-status', e.message || 'Save failed', 'error'); }
+});
+
 // --- Init ---
 async function init() {
+  loadNotifyForm();
   try {
     const s = await window.pebbeep.getStatus();
     $('public-key').textContent = s.publicKey || 'Not generated';

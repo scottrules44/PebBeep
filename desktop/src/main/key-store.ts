@@ -5,6 +5,7 @@ import { generateKeyPair, generateSalt, type KeyPair } from './crypto';
 const SERVICE_NAME = 'com.pebbeep.desktop';
 const ACCOUNT_SECRET_KEY = 'secret-key';
 const ACCOUNT_SALT = 'chat-salt';
+const ACCOUNT_NTFY_TOKEN = 'ntfy-token';
 
 const store = new Store<{
   publicKey: string;
@@ -112,6 +113,16 @@ export function getUserId(): string | null {
 
 export function setUserId(id: string): void {
   store.set('userId', id);
+}
+
+/** ntfy access token (optional), kept in the OS keychain. */
+export async function getNtfyToken(): Promise<string | null> {
+  return keytar.getPassword(SERVICE_NAME, ACCOUNT_NTFY_TOKEN);
+}
+
+export async function setNtfyToken(token: string): Promise<void> {
+  if (token) await keytar.setPassword(SERVICE_NAME, ACCOUNT_NTFY_TOKEN, token);
+  else await keytar.deletePassword(SERVICE_NAME, ACCOUNT_NTFY_TOKEN);
 }
 
 export { store };

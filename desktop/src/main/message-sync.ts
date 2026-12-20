@@ -1,7 +1,7 @@
 import { EventEmitter } from 'events';
 import { BeeperClient } from './beeper-client';
 import { encrypt, decrypt, hashChatId, serializePayload, deserializePayload } from './crypto';
-import { pushMessagePin, setTimelineToken, getTimelineToken } from './timeline';
+import { notifyPhone } from './phone-notify';
 import { getSecretKey, getPeerPublicKey, getSalt, setPeerPublicKey } from './key-store';
 import type { RelayInterface } from '@pebbeep/shared';
 import { getTTLMs } from '@pebbeep/shared';
@@ -232,13 +232,13 @@ export class MessageSync extends EventEmitter {
         await this.relay.pushMessages([encMsg]);
         console.log(`PebBeep: [SYNC] Pushed to relay (chatId hash: ${hashedChatId.substring(0, 12)}...)`);
 
-        // Also push a Timeline pin for instant notification
-        pushMessagePin({
+        // The watchapp only polls while it's open; a phone notification
+        // reaches the watch through the Pebble app the rest of the time.
+        void notifyPhone({
           sender: msg.senderName || 'Unknown',
           text: msg.text!,
           chatName: msg.chatName || 'Unknown',
-          timestamp: Date.now(),
-          service: service,
+          service,
         });
 
         this.flushQueue();
@@ -271,23 +271,11 @@ export class MessageSync extends EventEmitter {
         console.log(`PebBeep: [REPLY] Found ${result.messages.length} outgoing messages in relay`);
       }
 
-      // Check for special messages (handshake, timeline token)
+      // Check for special messages (handshake)
       for (const msg of result.messages) {
-        // Timeline token from Pebble
+        // Timeline tokens from older watch builds: the timeline API is gone
         if (msg.chatId === '__timeline_token__') {
-          try {
-            const peerPk = getPeerPublicKey();
-            const sk = await getSecretKey();
-            if (peerPk && sk) {
-              const json = decrypt(msg.nonce, msg.ciphertext, peerPk, sk);
-              const data = JSON.parse(json);
-              if (data.timelineToken) {
-                setTimelineToken(data.timelineToken);
-                console.log('PebBeep: Timeline token received from Pebble');
-              }
-            }
-          } catch {}
-          await this.relay.deleteMessage(msg.id);
+          try { await this.relay.deleteMessage(msg.id); } catch {}
           continue;
         }
 
@@ -319,7 +307,7 @@ export class MessageSync extends EventEmitter {
       const sk = await getSecretKey();
 
       for (const msg of result.messages) {
-        if (msg.chatId === '__handshake__') continue; // already handled
+        if (msg.chatId === '__handshake__' || msg.chatId === '__timeline_token__') continue; // already handled
 
         if (msg.timestamp > this.lastPollTimestamp) {
           this.lastPollTimestamp = msg.timestamp;

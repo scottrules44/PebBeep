@@ -142,6 +142,15 @@
         <option value="60">Every minute</option>
         <option value="300">Every 5 minutes</option>
       </select>
+      <label style="margin-top:12px">When PebBeep is closed</label>
+      <select id="bg-check">
+        <option value="0" selected>Don't check</option>
+        <option value="5">Check every 5 minutes</option>
+        <option value="10">Check every 10 minutes</option>
+        <option value="15">Check every 15 minutes</option>
+        <option value="30">Check every 30 minutes</option>
+      </select>
+      <p class="card-desc" style="margin-top:6px">The watch briefly opens PebBeep to look for new messages, then goes back to your watchface if there are none. Skipped during Quiet Time. Uses more battery at shorter intervals.</p>
     </div>
   </div>
 
@@ -220,6 +229,7 @@
       if (getParam('vibrate') === '0') document.getElementById('vibrate').checked = false;
       if (getParam('showPopup') === '0') document.getElementById('show-popup').checked = false;
       if (v = getParam('pollInterval')) document.getElementById('poll-interval').value = v;
+      if (v = getParam('bgCheck')) document.getElementById('bg-check').value = v;
     }
     loadParams();
 
@@ -300,12 +310,13 @@
 
     function ensurePebbleKey() {
       if (!pebbleKeyPair) {
-        // Try to use existing keypair from URL params (from PebbleKit JS)
+        // The watch passes only its PUBLIC key, and only when that keypair was
+        // made with a secure RNG. Otherwise make a fresh one here (WebCrypto),
+        // hand it back to the watch and send the public half to the desktop.
         var existingPk = getParam('pebblePk');
-        var existingSk = getParam('pebbleSk');
-        if (existingPk && existingSk) {
-          console.log('PebBeep config: Using existing Pebble keypair from JS');
-          pebbleKeyPair = { publicKey: existingPk, secretKey: existingSk, fromParams: true };
+        if (existingPk) {
+          console.log('PebBeep config: Using the watch\'s existing public key');
+          pebbleKeyPair = { publicKey: existingPk, secretKey: null, fromParams: true };
         } else {
           console.log('PebBeep config: Generating new Pebble keypair');
           pebbleKeyPair = nacl.box.keyPair();
@@ -327,8 +338,10 @@
         document.getElementById('pair-step').className = 'step step-ok';
         document.getElementById('pair-step').textContent = '✓';
 
-        // Auto-send Pebble key to desktop via relay (if signed in)
-        if (idToken && !handshakeSent) {
+        // Auto-send Pebble key to desktop via relay (if signed in). A freshly
+        // generated key waits for Save: the watch only stores it then, and
+        // sending it now would break pairing if the page is cancelled.
+        if (idToken && !handshakeSent && kp.fromParams) {
           handshakeSent = true;
           fetch(RELAY_URL + '/messages', {
             method: 'POST',
@@ -417,14 +430,14 @@
         publicKey: peerKey,
         userId: currentUser ? currentUser.uid : '',
         userEmail: currentUser ? currentUser.email : '',
-          customReply1: document.getElementById('reply1').value,
         customReply1: document.getElementById('reply1').value,
         customReply2: document.getElementById('reply2').value,
         customReply3: document.getElementById('reply3').value,
         customReply4: document.getElementById('reply4').value,
         vibrate: document.getElementById('vibrate').checked,
         showPopup: document.getElementById('show-popup').checked,
-        pollInterval: parseInt(document.getElementById('poll-interval').value, 10)
+        pollInterval: parseInt(document.getElementById('poll-interval').value, 10),
+        backgroundCheck: parseInt(document.getElementById('bg-check').value, 10)
       };
 
       function finishSave() {
@@ -444,16 +457,15 @@
         var kp = ensurePebbleKey();
         var pebblePk, pebbleSk;
         if (kp.fromParams) {
-          // Already base64 strings from PebbleKit JS
+          // The watch keeps its own secret key; only the public key came here
           pebblePk = kp.publicKey;
-          pebbleSk = kp.secretKey;
         } else {
-          // Raw Uint8Array from nacl.box.keyPair()
+          // Raw Uint8Array from nacl.box.keyPair(); the watch stores both
           pebblePk = btoa(String.fromCharCode.apply(null, kp.publicKey));
           pebbleSk = btoa(String.fromCharCode.apply(null, kp.secretKey));
+          config.pebbleSecretKey = pebbleSk;
         }
         config.pebblePublicKey = pebblePk;
-        config.pebbleSecretKey = pebbleSk;
 
         fetch(RELAY_URL + '/messages', {
           method: 'POST',

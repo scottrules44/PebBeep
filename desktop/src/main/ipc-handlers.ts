@@ -5,6 +5,7 @@ import { FirebaseAuthManager } from './firebase-auth';
 import * as keyStore from './key-store';
 import type { RelayInterface } from '@pebbeep/shared';
 import QRCode from 'qrcode';
+import { getNotifyConfig, saveNotifyConfig, sendTestNotification, type NotifyConfig } from './phone-notify';
 
 export function registerIpcHandlers(deps: {
   getBeeper: () => BeeperClient | null;
@@ -168,6 +169,24 @@ export function registerIpcHandlers(deps: {
     });
 
     return QRCode.toDataURL(data, { width: 256 });
+  });
+
+  // --- Phone notifications (ntfy) ---
+  ipcMain.handle('get-notify-config', async () => {
+    return { ...getNotifyConfig(), hasToken: !!(await keyStore.getNtfyToken()) };
+  });
+
+  // token: undefined keeps the saved one, '' clears it
+  ipcMain.handle('save-notify-config', async (_event, cfg: NotifyConfig & { token?: string }) => {
+    saveNotifyConfig(cfg);
+    if (cfg.token !== undefined) await keyStore.setNtfyToken(cfg.token);
+    return { saved: true };
+  });
+
+  ipcMain.handle('test-notify', async (_event, cfg: NotifyConfig & { token?: string }) => {
+    // Tests what's in the form without saving it
+    await sendTestNotification(cfg, cfg.token || undefined);
+    return { sent: true };
   });
 
   // --- Sync ---
