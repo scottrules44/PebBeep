@@ -81,7 +81,11 @@ jobs:
 
   build-mac:
     needs: version
-    runs-on: macos-latest
+    # Pinned: on the macOS 26 image (macos-latest since late 2026)
+    # electron-builder 24 can't unlock its temporary signing keychain
+    # ("SecKeychainUnlock: The user name or passphrase you entered is not
+    # correct"). macOS 15 is what the last good release built on.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
